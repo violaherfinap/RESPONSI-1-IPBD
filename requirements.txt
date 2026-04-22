@@ -1,0 +1,6 @@
+selenium
+fastapi
+uvicorn
+requests
+python-dateutil
+apache-airflow
