@@ -41,18 +41,24 @@ def fetch_and_store_data():
     ''')
     
     for item in articles:
+        # 1. TRANSFORMASI TANGGAL
         raw_date = item['scraped_at']
         clean_date = dateutil.parser.isoparse(raw_date).strftime('%Y-%m-%d %H:%M:%S')
+        
+        # 2. TRANSFORMASI AUTHOR (Pembersihan Permanen)
+        # Menghapus kata "By" di depan nama author secara otomatis [cite: 190]
+        raw_author = item.get('author', '')
+        clean_author = raw_author.replace('By ', '').replace('By', '').strip()
         
         cursor.execute('''
             INSERT INTO wired_articles (title, url, description, author, scraped_at)
             VALUES (%s, %s, %s, %s, %s)
-        ''', (item['title'], item['url'], item['description'], item['author'], clean_date))
+        ''', (item['title'], item['url'], item['description'], clean_author, clean_date))
         
     conn.commit()
     cursor.close()
     conn.close()
-    print("Berhasil memasukkan data ke PostgreSQL.")
+    print("Berhasil memasukkan data bersih ke PostgreSQL.")
 
 with DAG('wired_data_pipeline_docker',
          default_args=default_args,
